@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activity Finder - Discover Your Next Adventure</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: #1a1a1a;
+            margin-bottom: 35px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .tagline {
+            font-size: 1.1rem;
+            color: #666;
+        }
+
+        .search-card {
+            background: white;
+            border-radius: 12px;
+            padding: 35px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            margin-bottom: 25px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .location-section {
+            margin-bottom: 30px;
+        }
+
+        .location-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #e9ecef;
+        }
+
+        .location-icon {
+            font-size: 24px;
+        }
+
+        .location-text {
+            flex: 1;
+            color: #333;
+        }
+
+        .btn {
+            padding: 11px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .filter-section {
+            margin-bottom: 30px;
+        }
+
+        .filter-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .filter-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .filter-tag {
+            padding: 9px 18px;
+            border: 1px solid #d1d5db;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #4b5563;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .filter-tag:hover {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        .filter-tag.active {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+        }
+
+        .search-btn-container {
+            text-align: center;
+        }
+
+        .btn-search {
+            padding: 13px 40px;
+            font-size: 1rem;
+        }
+
+        .results-section {
+            display: none;
+        }
+
+        .results-section.show {
+            display: block;
+        }
+
+        .results-header {
+            color: #1a1a1a;
+            margin-bottom: 20px;
+        }
+
+        .results-header h2 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .activity-card {
+            background: white;
+            border-radius: 8px;
+            padding: 22px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e5e7eb;
+            transition: box-shadow 0.2s ease;
+        }
+
+        .activity-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .activity-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .activity-title {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .activity-category {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #dbeafe;
+            color: #1e40af;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .activity-distance {
+            color: #6b7280;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .activity-description {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .activity-details {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            color: #555;
+            font-size: 0.95rem;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .loading {
+            text-align: center;
+            color: #4b5563;
+            font-size: 1.1rem;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 3px solid #e5e7eb;
+            border-top: 3px solid #3b82f6;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 0.8s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .search-card {
+                padding: 25px;
+            }
+
+            .filter-tags {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Activity Finder</h1>
+            <p class="tagline">Discover extracurriculars and volunteer opportunities near you</p>
+        </header>
+
+        <div class="search-card">
+            <div class="location-section">
+                <div class="location-status" id="locationStatus">
+                    <span class="location-icon">📍</span>
+                    <span class="location-text" id="locationText">Click below to enable location access</span>
+                </div>
+                <button class="btn btn-primary" id="locationBtn" onclick="requestLocation()">
+                    Enable Location
+                </button>
+            </div>
+
+            <div class="filter-section">
+                <h3>What are you interested in?</h3>
+                <div class="filter-tags">
+                    <div class="filter-tag" data-category="rocketry" onclick="toggleFilter(this)">🚀 Rocketry</div>
+                    <div class="filter-tag" data-category="service" onclick="toggleFilter(this)">🤝 Service</div>
+                    <div class="filter-tag" data-category="volunteer" onclick="toggleFilter(this)">❤️ Volunteer Work</div>
+                    <div class="filter-tag" data-category="sports" onclick="toggleFilter(this)">⚽ Sports</div>
+                    <div class="filter-tag" data-category="arts" onclick="toggleFilter(this)">🎨 Arts</div>
+                    <div class="filter-tag" data-category="stem" onclick="toggleFilter(this)">🔬 STEM</div>
+                    <div class="filter-tag" data-category="music" onclick="toggleFilter(this)">🎵 Music</div>
+                    <div class="filter-tag" data-category="debate" onclick="toggleFilter(this)">💬 Debate</div>
+                </div>
+            </div>
+
+            <div class="search-btn-container">
+                <button class="btn btn-primary btn-search" id="searchBtn" onclick="searchActivities()" disabled>
+                    Find Activities Near Me
+                </button>
+            </div>
+        </div>
+
+        <div class="results-section" id="resultsSection">
+            <div class="results-header">
+                <h2>Activities Near You</h2>
+                <p id="resultsCount"></p>
+            </div>
+            <div id="activitiesList"></div>
+        </div>
+    </div>
+
+    <script>
+        let userLocation = null;
+        let selectedFilters = [];
+
+        function requestLocation() {
+            const btn = document.getElementById('locationBtn');
+            const statusText = document.getElementById('locationText');
+            
+            btn.disabled = true;
+            btn.textContent = 'Requesting...';
+            
+            if (!navigator.geolocation) {
+                statusText.textContent = 'Geolocation is not supported by your browser';
+                btn.disabled = false;
+                btn.textContent = 'Enable Location';
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                async (position) => {
+                    userLocation = {
+                        lat: position.coords.latitude,
+                        lng: position.coords.longitude
+                    };
+                    
+                    // Get city name from coordinates
+                    try {
+                        const response = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${userLocation.lat}&lon=${userLocation.lng}&format=json`);
+                        const data = await response.json();
+                        const city = data.address.city || data.address.town || data.address.village || data.address.county || 'your area';
+                        const state = data.address.state || '';
+                        statusText.textContent = `Location enabled: ${city}${state ? ', ' + state : ''}`;
+                    } catch (error) {
+                        statusText.textContent = 'Location enabled: your area';
+                    }
+                    
+                    btn.textContent = '✓ Location Enabled';
+                    btn.style.background = '#10b981';
+                    document.getElementById('searchBtn').disabled = false;
+                },
+                (error) => {
+                    let errorMsg = 'Unable to retrieve location';
+                    if (error.code === 1) errorMsg = 'Location access denied';
+                    else if (error.code === 2) errorMsg = 'Location unavailable';
+                    else if (error.code === 3) errorMsg = 'Location request timed out';
+                    
+                    statusText.textContent = errorMsg;
+                    btn.disabled = false;
+                    btn.textContent = 'Try Again';
+                }
+            );
+        }
+
+        function toggleFilter(element) {
+            const category = element.dataset.category;
+            element.classList.toggle('active');
+            
+            if (selectedFilters.includes(category)) {
+                selectedFilters = selectedFilters.filter(f => f !== category);
+            } else {
+                selectedFilters.push(category);
+            }
+        }
+
+        async function searchActivities() {
+            if (!userLocation) {
+                alert('Please enable location first!');
+                return;
+            }
+
+            const resultsSection = document.getElementById('resultsSection');
+            const activitiesList = document.getElementById('activitiesList');
+            
+            // Show loading
+            resultsSection.classList.add('show');
+            activitiesList.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Finding activities near you...</p>
+                </div>
+            `;
+
+            // Simulate API call
+            setTimeout(() => {
+                displayMockResults();
+            }, 1500);
+        }
+
+        function displayMockResults() {
+            const activitiesList = document.getElementById('activitiesList');
+            const resultsCount = document.getElementById('resultsCount');
+            
+            // Mock data - in real implementation, this would come from your API
+            const mockActivities = [
+                {
+                    title: "Community Garden Volunteers Needed",
+                    category: "volunteer",
+                    distance: "0.8 miles",
+                    description: "Help maintain our community garden every Saturday morning. Great for students looking to give back while learning about sustainable agriculture.",
+                    schedule: "Saturdays 9 AM - 12 PM",
+                    organization: "Green Valley Community Center"
+                },
+                {
+                    title: "Youth Rocketry Club",
+                    category: "rocketry",
+                    distance: "1.2 miles",
+                    description: "Build and launch model rockets while learning aerospace engineering principles. Competitions available for advanced members.",
+                    schedule: "Thursdays 4 PM - 6 PM",
+                    organization: "STEM Academy"
+                },
+                {
+                    title: "Animal Shelter Support Team",
+                    category: "service",
+                    distance: "2.1 miles",
+                    description: "Assist with animal care, socialization, and adoption events. Perfect for animal lovers wanting to make a difference.",
+                    schedule: "Flexible scheduling",
+                    organization: "Paws & Claws Rescue"
+                },
+                {
+                    title: "Coding for Good Initiative",
+                    category: "stem",
+                    distance: "2.5 miles",
+                    description: "Use your coding skills to build websites and apps for local nonprofits. All skill levels welcome!",
+                    schedule: "Tuesdays 3:30 PM - 5:30 PM",
+                    organization: "Tech4Community"
+                }
+            ];
+
+            // Filter results based on selected categories
+            let filteredActivities = mockActivities;
+            if (selectedFilters.length > 0) {
+                filteredActivities = mockActivities.filter(activity => 
+                    selectedFilters.includes(activity.category)
+                );
+            }
+
+            resultsCount.textContent = `Found ${filteredActivities.length} opportunities`;
+
+            if (filteredActivities.length === 0) {
+                activitiesList.innerHTML = `
+                    <div class="activity-card">
+                        <p style="text-align: center; color: #666;">No activities found matching your filters. Try selecting different categories!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            activitiesList.innerHTML = filteredActivities.map(activity => `
+                <div class="activity-card">
+                    <div class="activity-header">
+                        <div>
+                            <h3 class="activity-title">${activity.title}</h3>
+                            <span class="activity-category">${activity.category}</span>
+                        </div>
+                        <div class="activity-distance">${activity.distance}</div>
+                    </div>
+                    <p class="activity-description">${activity.description}</p>
+                    <div class="activity-details">
+                        <div class="detail-item">
+                            <span>📅</span>
+                            <span>${activity.schedule}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span>🏢</span>
+                            <span>${activity.organization}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
